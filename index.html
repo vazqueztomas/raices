@@ -12,9 +12,9 @@
     aviso.textContent = 'Abriendo…';
     try {
       const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(document.querySelector('#clave').value), 'PBKDF2', false, ['deriveKey']);
-      const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:bytes('299ed59db6b7810c4a3918ccc42c4782'), iterations:2000000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+      const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:bytes('2a847aee27c3aca4281686016f2349e7'), iterations:2000000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
       window.abrir = async ruta => {
-        const r = await fetch(ruta + '?v=1798045965405');
+        const r = await fetch(ruta + '?v=1798062944051');
         if (!r.ok) throw new Error('red');
         const b = await r.arrayBuffer();
         return crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0, 12)}, key, b.slice(12));
