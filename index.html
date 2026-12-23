@@ -1,29 +1,429 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Raíces</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;background:#f7f5ee;color:#24342d;display:grid;place-content:center;min-height:100vh;margin:0;padding:16px}input,button{font:inherit;padding:8px}</style></head>
-<body><form><h1>Raíces</h1><p><label for="clave">Contraseña familiar</label><br><input id="clave" type="password" required autofocus> <button>Entrar</button></p><p id="aviso" role="alert"></p></form>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Playfair+Display:wght@600&display=swap');
+:root{--ink:#24342d;--muted:#667067;--paper:#f7f5ee;--line:#deddd2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.55}
+main{max-width:1040px;margin:auto;padding:36px 16px}
+h1,h2{font-family:'Playfair Display',serif;line-height:1.15;margin:0 0 10px}
+h1{font-size:clamp(34px,5vw,56px)}h2{font-size:21px}
+p{margin:0 0 8px;color:var(--muted)}
+.box{border:1px solid var(--line);background:#fbfaf6;padding:18px;margin-top:18px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:620px;height:auto}
+path,circle{stroke:#fbfaf6;stroke-width:3}
+path{cursor:pointer}path:hover,path:focus{filter:brightness(.93);outline:none}
+.hip{stroke:#8a6d45;stroke-width:1.5;stroke-dasharray:5 4}
+text{text-anchor:middle;dominant-baseline:middle;pointer-events:none;fill:var(--ink);font-size:12px}
+.sub{font-size:10px;fill:#4f5a51}
+#detail{border-top:1px solid var(--line);padding-top:12px;margin:12px 0 0;min-height:52px}
+a{color:#3f6148}
+ul{padding-left:18px;margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 18px}
+.ancho{width:calc(100vw - 32px);margin-left:50%;transform:translateX(-50%)}
+#arbol{position:relative;margin:8px auto;font-size:11.5px;line-height:1.25}
+.unidad{position:absolute;display:flex;gap:5px;width:max-content}
+.card{width:108px;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-top:4px solid #c3cdb9;border-radius:7px;background:#fff;padding:5px}
+.card.rel{width:72px;border-top-width:1px;background:#f7f5ee}
+.card:hover,.card:focus-visible{background:#eef2e8}
+.card b,.card small{display:block}.card small{color:var(--muted);font-size:10px}
+.g0{border-top-color:#26372f}.g2{border-top-color:#d9cfaa}.g3{border-top-color:#dcc2b4}.g4{border-top-color:#c2ced6}.g5{border-top-color:#d8d2c4}
+.card.hip{border-style:dashed;border-color:#8a6d45}
+#lineas{position:absolute;left:0;top:0;min-width:0;overflow:visible;pointer-events:none}
+#lineas path{fill:none;stroke:#b9b7a8;stroke-width:2;cursor:default}#lineas path.padre{stroke:#4a6fa5}#lineas path.madre{stroke:#b5634a}
+#ficha{max-width:min(420px,calc(100vw - 32px));max-height:80vh;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:16px 18px;box-shadow:0 8px 30px #0003}
+#ficha h3{margin:0 0 6px;font-family:'Playfair Display',serif}#ficha p{margin:0}
+#ficha div p{margin-top:8px;border:1px solid var(--line);border-radius:7px;padding:8px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.leyenda span{display:flex;align-items:center;gap:6px}
+.leyenda i{width:22px;border-top:3px solid #b9b7a8}.leyenda i.padre{border-color:#4a6fa5}.leyenda i.madre{border-color:#b5634a}
+.leyenda b{width:18px;height:12px;border:1px dashed #8a6d45}
+.rama>div{max-height:190px;overflow-y:auto}.rama li,.rama p{margin-bottom:6px}
+</style></head>
+<body><main>
+<h1>De dónde venimos,<br>una rama a la vez.</h1>
+<p>La familia de Tomás Vázquez y de su hija África. Tocá a cualquier persona para conocer su historia.</p>
+
+<section class="box">
+<div class="scroll"><svg id="tree" viewBox="-480 -480 960 960" role="group" aria-label="Árbol radial de antepasados"></svg></div>
+<p id="detail" aria-live="polite">Tocá un nombre del círculo.</p>
+</section>
+
+<section class="box ancho"><h2>Árbol con nombres</h2>
+<p>Los más antiguos arriba, África abajo. Deslizá hacia los costados para ver las otras ramas.</p>
+<p class="leyenda"><span><i></i>Mismo padre y madre</span><span><i class="padre"></i>Hijos del padre con otra pareja</span><span><i class="madre"></i>Hijos de la madre con otra pareja</span><span><b></b>Sin confirmar</span></p>
+<div class="scroll"><div id="arbol"></div></div>
+<div id="ficha" popover><h3></h3><p></p><div></div></div></section>
+
+<div class="grid">
+<section class="box rama"><h2>Vázquez · España</h2><div tabindex="0"><ul><li>Antonio Vázquez y Elvira Pan vinieron de España y se casaron hacia 1892.</li><li>Vivieron en Buenos Aires y después en Mercedes, donde Antonio era comerciante.</li><li>Uno de sus hijos, Juan Carlos, se casó en Suipacha en 1938 con María Carmen Mendoza.</li></ul><p><strong>Falta averiguar:</strong> de qué pueblo de España venían. Los apellidos hacen pensar en Galicia, pero es solo una pista.</p></div></section>
+<section class="box rama"><h2>Scovenna · Belforte · Italia</h2><div tabindex="0"><ul><li>César Scovenna llegó de Italia y se casó en Suipacha en 1906 con Emma Montini.</li><li>Los Montini venían de Musso, a orillas del lago de Como.</li><li>Los Belforte y los Fontana venían de Albera Ligure, en el Piamonte. Delfina Fontana nació en Luján, volvió a Italia y allí se casó.</li><li>Los más antiguos que conocemos nacieron allí hacia 1800: los Guerrini y Balestrasse, del vecino Carrega, y los Belforte, Cabrio y Delbarba.</li><li>Reinaldo Scovenna y Mafalda Belforte se casaron en Suipacha en 1944.</li></ul><p><strong>Falta averiguar:</strong> el pueblo de origen de los Scovenna y los Ricotti, y la partida de María Inés.</p></div></section>
+<section class="box rama"><h2>del Canto · Fuentes</h2><div tabindex="0"><ul><li>Jesús del Canto y Amelia Dora Fuentes fueron los padres de Roberto Carlos.</li><li>En la familia se cuenta que los del Canto venían de Zaragoza, en Aragón.</li></ul><p><strong>Falta averiguar:</strong> documentos de Jesús y Amelia. Hay dos españoles llamados Jesús en los registros de la época, pero ninguno está relacionado todavía.</p></div></section>
+<section class="box rama"><h2>Benítez · Barbella</h2><div tabindex="0"><ul><li>Agustín Benítez y Delia Barbella fueron los padres de Alba Inés.</li><li>Sus abuelos Benítez: Hipólito Baltasar Benítez y Evarista Marchiano, de Mercedes, con al menos siete hijos documentados, entre ellos Agustín.</li></ul><p><strong>Falta averiguar:</strong> sus partidas. En San Andrés de Giles nació en 1915 una María Delia Barbella, sin prueba de que sea la misma.</p><p><a href="https://www.familysearch.org/ark:/61903/1:1:66SR-8X3L">Ver ese registro</a></p></div></section>
+</div>
+<section class="box"><h2>Actas y documentos</h2><p>Tocá un documento para verlo o guardarlo.</p><ul style="max-height:260px;overflow-y:auto"><li><a href="actas/1874-05-21_casamiento_Francesco-Belforte_Caterina-Biglieri_Albera-Ligure.jpg" data-acta data-nombre="1874-05-21_casamiento_Francesco-Belforte_Caterina-Biglieri_Albera-Ligure.jpg">21/05/1874 · casamiento · Francesco Belforte · Caterina Biglieri · Albera Ligure</a></li><li><a href="actas/1881-10-04_nacimiento_Marta-Maria-Montini_Musso.jpg" data-acta data-nombre="1881-10-04_nacimiento_Marta-Maria-Montini_Musso.jpg">04/10/1881 · nacimiento · Marta Maria Montini · Musso</a></li><li><a href="actas/1883-04-22_nacimiento_Pierina-Ernesta-Albina-Montini_Musso.jpg" data-acta data-nombre="1883-04-22_nacimiento_Pierina-Ernesta-Albina-Montini_Musso.jpg">22/04/1883 · nacimiento · Pierina Ernesta Albina Montini · Musso</a></li><li><a href="actas/1886-09-19_casamiento_Domenico-Fontana_Rosa-Piazza_Albera-Ligure.jpg" data-acta data-nombre="1886-09-19_casamiento_Domenico-Fontana_Rosa-Piazza_Albera-Ligure.jpg">19/09/1886 · casamiento · Domenico Fontana · Rosa Piazza · Albera Ligure</a></li><li><a href="actas/1888-12-09_bautismo_Angela-Delfina-Fontana_Lujan.jpg" data-acta data-nombre="1888-12-09_bautismo_Angela-Delfina-Fontana_Lujan.jpg">09/12/1888 · bautismo · Angela Delfina Fontana · Lujan</a></li><li><a href="actas/1891-04-04_defuncion_Nicoletta-Guerrini_Albera-Ligure.jpg" data-acta data-nombre="1891-04-04_defuncion_Nicoletta-Guerrini_Albera-Ligure.jpg">04/04/1891 · defuncion · Nicoletta Guerrini · Albera Ligure</a></li><li><a href="actas/1891-10-23_bautismo_Carlota-Elvira-Pan_Buenos-Aires-Socorro.jpg" data-acta data-nombre="1891-10-23_bautismo_Carlota-Elvira-Pan_Buenos-Aires-Socorro.jpg">23/10/1891 · bautismo · Carlota Elvira Pan · Buenos Aires Socorro</a></li><li><a href="actas/1893-01-14_bautismo_Maria-Blanca-Pan_hija-de-Marcos-Pan-y-Concepcion-Perez_Buenos-Aires-Balvanera.jpg" data-acta data-nombre="1893-01-14_bautismo_Maria-Blanca-Pan_hija-de-Marcos-Pan-y-Concepcion-Perez_Buenos-Aires-Balvanera.jpg">14/01/1893 · bautismo · Maria Blanca Pan · hija de Marcos Pan y Concepcion Perez · Buenos Aires Balvanera</a></li><li><a href="actas/1893-02-03_bautismo_Jose-Vazquez-Pan_Buenos-Aires-Pilar.jpg" data-acta data-nombre="1893-02-03_bautismo_Jose-Vazquez-Pan_Buenos-Aires-Pilar.jpg">03/02/1893 · bautismo · Jose Vazquez Pan · Buenos Aires Pilar</a></li><li><a href="actas/1894-07-15_bautismo_Antonio-Vazquez-Pan_Mercedes.jpg" data-acta data-nombre="1894-07-15_bautismo_Antonio-Vazquez-Pan_Mercedes.jpg">15/07/1894 · bautismo · Antonio Vazquez Pan · Mercedes</a></li><li><a href="actas/1895-12-05_bautismo_Manuel-Vazquez-Pan_Mercedes.jpg" data-acta data-nombre="1895-12-05_bautismo_Manuel-Vazquez-Pan_Mercedes.jpg">05/12/1895 · bautismo · Manuel Vazquez Pan · Mercedes</a></li><li><a href="actas/1895_censo_Simon-Montini-familia_Chivilcoy.jpg" data-acta data-nombre="1895_censo_Simon-Montini-familia_Chivilcoy.jpg">1895 · censo · Simon Montini familia · Chivilcoy</a></li><li><a href="actas/1895_censo_hogar-Antonio-Vazquez-y-Elvira-Pan_Mercedes.jpg" data-acta data-nombre="1895_censo_hogar-Antonio-Vazquez-y-Elvira-Pan_Mercedes.jpg">1895 · censo · hogar Antonio Vazquez y Elvira Pan · Mercedes</a></li><li><a href="actas/1895_censo_hogar-Vazquez-Pan_hijos-y-Marcos-Pan_Mercedes.jpg" data-acta data-nombre="1895_censo_hogar-Vazquez-Pan_hijos-y-Marcos-Pan_Mercedes.jpg">1895 · censo · hogar Vazquez Pan · hijos y Marcos Pan · Mercedes</a></li><li><a href="actas/1895_ficha-enrolamiento_Manuel-Vazquez-Pan_Mercedes.jpg" data-acta data-nombre="1895_ficha-enrolamiento_Manuel-Vazquez-Pan_Mercedes.jpg">1895 · ficha enrolamiento · Manuel Vazquez Pan · Mercedes</a></li><li><a href="actas/1896-07-11_casamiento_Cesar-Scovenna_Maria-Salustiana-Perez_Lujan.jpg" data-acta data-nombre="1896-07-11_casamiento_Cesar-Scovenna_Maria-Salustiana-Perez_Lujan.jpg">11/07/1896 · casamiento · Cesar Scovenna · Maria Salustiana Perez · Lujan</a></li><li><a href="actas/1897-11-06_bautismo_Josefina-Vazquez-Pan_Mercedes.jpg" data-acta data-nombre="1897-11-06_bautismo_Josefina-Vazquez-Pan_Mercedes.jpg">06/11/1897 · bautismo · Josefina Vazquez Pan · Mercedes</a></li><li><a href="actas/1898-07-03_defuncion_Antonia-Belforte_Albera-Ligure.jpg" data-acta data-nombre="1898-07-03_defuncion_Antonia-Belforte_Albera-Ligure.jpg">03/07/1898 · defuncion · Antonia Belforte · Albera Ligure</a></li><li><a href="actas/1898_ficha-enrolamiento_Jose-Vazquez-Pan_Mercedes.jpg" data-acta data-nombre="1898_ficha-enrolamiento_Jose-Vazquez-Pan_Mercedes.jpg">1898 · ficha enrolamiento · Jose Vazquez Pan · Mercedes</a></li><li><a href="actas/1901-06-01_casamiento_Miguel-Barbella_Rosario-Cestaro_Mercedes.jpg" data-acta data-nombre="1901-06-01_casamiento_Miguel-Barbella_Rosario-Cestaro_Mercedes.jpg">01/06/1901 · casamiento · Miguel Barbella · Rosario Cestaro · Mercedes</a></li><li><a href="actas/1904-07-18_bautismo_Juan-Vazquez-Pan_Mercedes.jpg" data-acta data-nombre="1904-07-18_bautismo_Juan-Vazquez-Pan_Mercedes.jpg">18/07/1904 · bautismo · Juan Vazquez Pan · Mercedes</a></li><li><a href="actas/1906-02-18_casamiento_Cesar-Scovenna_Ema-Montini_Suipacha.jpg" data-acta data-nombre="1906-02-18_casamiento_Cesar-Scovenna_Ema-Montini_Suipacha.jpg">18/02/1906 · casamiento · Cesar Scovenna · Ema Montini · Suipacha</a></li><li><a href="actas/1906-10-01_casamiento_Julio-Giampietro_Teresa-Barbella_San-Andres-de-Giles.jpg" data-acta data-nombre="1906-10-01_casamiento_Julio-Giampietro_Teresa-Barbella_San-Andres-de-Giles.jpg">01/10/1906 · casamiento · Julio Giampietro · Teresa Barbella · San Andres de Giles</a></li><li><a href="actas/1906_lista-pasajeros_Jesus-del-Canto_La-Coruna-Buenos-Aires.jpg" data-acta data-nombre="1906_lista-pasajeros_Jesus-del-Canto_La-Coruna-Buenos-Aires.jpg">1906 · lista pasajeros · Jesus del Canto · La Coruna Buenos Aires</a></li><li><a href="actas/1907-01-31_defuncion_Sabina-Belforte_Albera-Ligure.jpg" data-acta data-nombre="1907-01-31_defuncion_Sabina-Belforte_Albera-Ligure.jpg">31/01/1907 · defuncion · Sabina Belforte · Albera Ligure</a></li><li><a href="actas/1907-03-23_casamiento_Jose-Dinapoli_Maria-Barbella_San-Andres-de-Giles.jpg" data-acta data-nombre="1907-03-23_casamiento_Jose-Dinapoli_Maria-Barbella_San-Andres-de-Giles.jpg">23/03/1907 · casamiento · Jose Dinapoli · Maria Barbella · San Andres de Giles</a></li><li><a href="actas/1907-05-18_casamiento_Albina-Montini_Eduardo-Montanez_Suipacha.jpg" data-acta data-nombre="1907-05-18_casamiento_Albina-Montini_Eduardo-Montanez_Suipacha.jpg">18/05/1907 · casamiento · Albina Montini · Eduardo Montanez · Suipacha</a></li><li><a href="actas/1907_ficha-enrolamiento_Eduardo-Vazquez-Pan_Mercedes-Suipacha.jpg" data-acta data-nombre="1907_ficha-enrolamiento_Eduardo-Vazquez-Pan_Mercedes-Suipacha.jpg">1907 · ficha enrolamiento · Eduardo Vazquez Pan · Mercedes Suipacha</a></li><li><a href="actas/1908-04-25_casamiento_Nicolas-Barbella_Paulina-Alvarez_San-Andres-de-Giles.jpg" data-acta data-nombre="1908-04-25_casamiento_Nicolas-Barbella_Paulina-Alvarez_San-Andres-de-Giles.jpg">25/04/1908 · casamiento · Nicolas Barbella · Paulina Alvarez · San Andres de Giles</a></li><li><a href="actas/1908-09-26_casamiento_Francisco-Martino_Maria-Montini_Suipacha.jpg" data-acta data-nombre="1908-09-26_casamiento_Francisco-Martino_Maria-Montini_Suipacha.jpg">26/09/1908 · casamiento · Francisco Martino · Maria Montini · Suipacha</a></li><li><a href="actas/1909-01-10_bautismo_Dolores-y-Rosario-del-Canto-Salvador_Santa-Rosa.jpg" data-acta data-nombre="1909-01-10_bautismo_Dolores-y-Rosario-del-Canto-Salvador_Santa-Rosa.jpg">10/01/1909 · bautismo · Dolores y Rosario del Canto Salvador · Santa Rosa</a></li><li><a href="actas/1909-03-25_casamiento_Giovanni-Belforte_Delfina-Fontana_Albera-Ligure.jpg" data-acta data-nombre="1909-03-25_casamiento_Giovanni-Belforte_Delfina-Fontana_Albera-Ligure.jpg">25/03/1909 · casamiento · Giovanni Belforte · Delfina Fontana · Albera Ligure</a></li><li><a href="actas/1910-05-21_casamiento_Serafin-Pan_Antonia-Martino_Mercedes.jpg" data-acta data-nombre="1910-05-21_casamiento_Serafin-Pan_Antonia-Martino_Mercedes.jpg">21/05/1910 · casamiento · Serafin Pan · Antonia Martino · Mercedes</a></li><li><a href="actas/1912-04-07_bautismo_Rosa-Catalina-Belforte_Suipacha.jpg" data-acta data-nombre="1912-04-07_bautismo_Rosa-Catalina-Belforte_Suipacha.jpg">07/04/1912 · bautismo · Rosa Catalina Belforte · Suipacha</a></li><li><a href="actas/1912-12-01_bautismo_Ceferino-del-Canto-Salvador_Santa-Rosa.jpg" data-acta data-nombre="1912-12-01_bautismo_Ceferino-del-Canto-Salvador_Santa-Rosa.jpg">01/12/1912 · bautismo · Ceferino del Canto Salvador · Santa Rosa</a></li><li><a href="actas/1913-02-02_bautismo_Jose-Maria-Barbella_San-Andres-de-Giles.jpg" data-acta data-nombre="1913-02-02_bautismo_Jose-Maria-Barbella_San-Andres-de-Giles.jpg">02/02/1913 · bautismo · Jose Maria Barbella · San Andres de Giles</a></li><li><a href="actas/1913-09-26_casamiento_Maria-Blanca-Pan_Antonio-Gappa_Mercedes.jpg" data-acta data-nombre="1913-09-26_casamiento_Maria-Blanca-Pan_Antonio-Gappa_Mercedes.jpg">26/09/1913 · casamiento · Maria Blanca Pan · Antonio Gappa · Mercedes</a></li><li><a href="actas/1913-10-05_bautismo_Juan-Vazquez-Pan_nacido-1912_Mercedes.jpg" data-acta data-nombre="1913-10-05_bautismo_Juan-Vazquez-Pan_nacido-1912_Mercedes.jpg">05/10/1913 · bautismo · Juan Vazquez Pan · nacido 1912 · Mercedes</a></li><li><a href="actas/1913_bautismo_Maria-Luisa-Vazquez-Pan_Mercedes.jpg" data-acta data-nombre="1913_bautismo_Maria-Luisa-Vazquez-Pan_Mercedes.jpg">1913 · bautismo · Maria Luisa Vazquez Pan · Mercedes</a></li><li><a href="actas/1914-06-09_bautismo_Agustin-Benitez-Marchiano_Mercedes.jpg" data-acta data-nombre="1914-06-09_bautismo_Agustin-Benitez-Marchiano_Mercedes.jpg">09/06/1914 · bautismo · Agustin Benitez Marchiano · Mercedes</a></li><li><a href="actas/1914-09-05_casamiento_Juan-Courtade_Maria-Virginia-Scovenna_Suipacha.jpg" data-acta data-nombre="1914-09-05_casamiento_Juan-Courtade_Maria-Virginia-Scovenna_Suipacha.jpg">05/09/1914 · casamiento · Juan Courtade · Maria Virginia Scovenna · Suipacha</a></li><li><a href="actas/1915-02-25_bautismo_Maria-Delia-Barbella_San-Andres-de-Giles.jpg" data-acta data-nombre="1915-02-25_bautismo_Maria-Delia-Barbella_San-Andres-de-Giles.jpg">25/02/1915 · bautismo · Maria Delia Barbella · San Andres de Giles</a></li><li><a href="actas/1916-02-09_bautismo_Emilio-Vazquez-Pan_hijo-de-Jose-y-Dolores_Buenos-Aires-Concepcion.jpg" data-acta data-nombre="1916-02-09_bautismo_Emilio-Vazquez-Pan_hijo-de-Jose-y-Dolores_Buenos-Aires-Concepcion.jpg">09/02/1916 · bautismo · Emilio Vazquez Pan · hijo de Jose y Dolores · Buenos Aires Concepcion</a></li><li><a href="actas/1916-03-11_bautismo_Reinaldo-Miguel-Scovenna_Suipacha.jpg" data-acta data-nombre="1916-03-11_bautismo_Reinaldo-Miguel-Scovenna_Suipacha.jpg">11/03/1916 · bautismo · Reinaldo Miguel Scovenna · Suipacha</a></li><li><a href="actas/1917-10-26_bautismo_Juan-Carlos-Barbella_San-Andres-de-Giles.jpg" data-acta data-nombre="1917-10-26_bautismo_Juan-Carlos-Barbella_San-Andres-de-Giles.jpg">26/10/1917 · bautismo · Juan Carlos Barbella · San Andres de Giles</a></li><li><a href="actas/1918-12-13_bautismo_Sara-Barbella_San-Andres-de-Giles.jpg" data-acta data-nombre="1918-12-13_bautismo_Sara-Barbella_San-Andres-de-Giles.jpg">13/12/1918 · bautismo · Sara Barbella · San Andres de Giles</a></li><li><a href="actas/1920-06-18_casamiento_Manuel-Vazquez-Pan_Carolina-Torres_Buenos-Aires-Guadalupe.jpg" data-acta data-nombre="1920-06-18_casamiento_Manuel-Vazquez-Pan_Carolina-Torres_Buenos-Aires-Guadalupe.jpg">18/06/1920 · casamiento · Manuel Vazquez Pan · Carolina Torres · Buenos Aires Guadalupe</a></li><li><a href="actas/1920-09-18_casamiento_Simon-Montini_Carpita-de-Risso_Suipacha.jpg" data-acta data-nombre="1920-09-18_casamiento_Simon-Montini_Carpita-de-Risso_Suipacha.jpg">18/09/1920 · casamiento · Simon Montini · Carpita de Risso · Suipacha</a></li><li><a href="actas/1922-06-24_bautismo_Mafalda-Ines-Belforte_Suipacha.jpg" data-acta data-nombre="1922-06-24_bautismo_Mafalda-Ines-Belforte_Suipacha.jpg">24/06/1922 · bautismo · Mafalda Ines Belforte · Suipacha</a></li><li><a href="actas/1930-08-02_casamiento_Felix-Barbella_Maria-Lucia-Quintero_San-Andres-de-Giles.jpg" data-acta data-nombre="1930-08-02_casamiento_Felix-Barbella_Maria-Lucia-Quintero_San-Andres-de-Giles.jpg">02/08/1930 · casamiento · Felix Barbella · Maria Lucia Quintero · San Andres de Giles</a></li><li><a href="actas/1935-07-27_casamiento_Jose-Vazquez-Pan_Elena-de-Vincenzi_Mercedes.jpg" data-acta data-nombre="1935-07-27_casamiento_Jose-Vazquez-Pan_Elena-de-Vincenzi_Mercedes.jpg">27/07/1935 · casamiento · Jose Vazquez Pan · Elena de Vincenzi · Mercedes</a></li><li><a href="actas/1935-11-16_casamiento_Eduardo-Vazquez-Pan_Lilia-Puricelli_Mercedes.jpg" data-acta data-nombre="1935-11-16_casamiento_Eduardo-Vazquez-Pan_Lilia-Puricelli_Mercedes.jpg">16/11/1935 · casamiento · Eduardo Vazquez Pan · Lilia Puricelli · Mercedes</a></li><li><a href="actas/1936-05-30_casamiento_Jose-Maria-Barbella_Elena-Gonzalez_Mercedes.jpg" data-acta data-nombre="1936-05-30_casamiento_Jose-Maria-Barbella_Elena-Gonzalez_Mercedes.jpg">30/05/1936 · casamiento · Jose Maria Barbella · Elena Gonzalez · Mercedes</a></li><li><a href="actas/1938-02-17_casamiento_Juan-Carlos-Vazquez_Maria-Carmen-Mendoza_Suipacha.jpg" data-acta data-nombre="1938-02-17_casamiento_Juan-Carlos-Vazquez_Maria-Carmen-Mendoza_Suipacha.jpg">17/02/1938 · casamiento · Juan Carlos Vazquez · Maria Carmen Mendoza · Suipacha</a></li><li><a href="actas/1938-12-10_casamiento_Albino-Scovenna_Pierina-Belforte_Suipacha.jpg" data-acta data-nombre="1938-12-10_casamiento_Albino-Scovenna_Pierina-Belforte_Suipacha.jpg">10/12/1938 · casamiento · Albino Scovenna · Pierina Belforte · Suipacha</a></li><li><a href="actas/1939-07-08_casamiento_Jacinto-Belforte_Dionisia-Benitez_Suipacha.jpg" data-acta data-nombre="1939-07-08_casamiento_Jacinto-Belforte_Dionisia-Benitez_Suipacha.jpg">08/07/1939 · casamiento · Jacinto Belforte · Dionisia Benitez · Suipacha</a></li><li><a href="actas/1948-10-09_casamiento_Maria-Esther-Vazquez-Torres_Alonso-Francisco-Vazquez_Mercedes.jpg" data-acta data-nombre="1948-10-09_casamiento_Maria-Esther-Vazquez-Torres_Alonso-Francisco-Vazquez_Mercedes.jpg">09/10/1948 · casamiento · Maria Esther Vazquez Torres · Alonso Francisco Vazquez · Mercedes</a></li><li><a href="actas/1949-04-16_casamiento_Alberto-Luis-Scovenna_Julia-Fernandez_Lujan.jpg" data-acta data-nombre="1949-04-16_casamiento_Alberto-Luis-Scovenna_Julia-Fernandez_Lujan.jpg">16/04/1949 · casamiento · Alberto Luis Scovenna · Julia Fernandez · Lujan</a></li><li><a href="actas/1949-04-30_casamiento_Juan-Carlos-Barbella_Maria-Ines-Iribarren_San-Andres-de-Giles.jpg" data-acta data-nombre="1949-04-30_casamiento_Juan-Carlos-Barbella_Maria-Ines-Iribarren_San-Andres-de-Giles.jpg">30/04/1949 · casamiento · Juan Carlos Barbella · Maria Ines Iribarren · San Andres de Giles</a></li><li><a href="actas/1949-12-22_casamiento_Arturo-Simon-Barbella_Maria-Luisa-Ramella_San-Andres-de-Giles.jpg" data-acta data-nombre="1949-12-22_casamiento_Arturo-Simon-Barbella_Maria-Luisa-Ramella_San-Andres-de-Giles.jpg">22/12/1949 · casamiento · Arturo Simon Barbella · Maria Luisa Ramella · San Andres de Giles</a></li></ul></section>
+<dialog id="visor" style="max-width:95vw;border:0;padding:12px"><p><a id="guardar">Descargar</a> · <a href="#" id="cerrar">Cerrar</a></p><img alt="" style="max-width:100%"></dialog>
+</main>
 <script>
-(() => {
-  const bytes = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
-  document.querySelector('form').onsubmit = async e => {
-    e.preventDefault();
-    const aviso = document.querySelector('#aviso');
-    aviso.textContent = 'Abriendo…';
-    try {
-      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(document.querySelector('#clave').value), 'PBKDF2', false, ['deriveKey']);
-      const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:bytes('2a847aee27c3aca4281686016f2349e7'), iterations:2000000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
-      window.abrir = async ruta => {
-        const r = await fetch(ruta + '?v=1798062944051');
-        if (!r.ok) throw new Error('red');
-        const b = await r.arrayBuffer();
-        return crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0, 12)}, key, b.slice(12));
-      };
-      const html = new TextDecoder().decode(await window.abrir('d/p'));
-      document.open(); document.write(html); document.close();
-    } catch (err) {
-      aviso.textContent = err.name === 'OperationError' ? 'Contraseña incorrecta.' : 'No se pudo abrir. Probá de nuevo.';
-    }
+// Clave = número Ahnentafel: 1 = vos, 2n = padre de n, 2n+1 = madre de n.
+const P = {
+  1:['Tomás Vázquez','2000','Nacido en 2000, Argentina.'],
+  2:['Walter Ezequiel Vázquez','Argentina','Padre. Dato familiar.'],
+  3:['Jessica del Canto','Argentina','Madre. Dato familiar.'],
+  4:['Abel Ramón Vázquez','Suipacha','Abuelo paterno. Dato familiar.'],
+  5:['María Inés Scovenna','Suipacha','Abuela paterna. Dato familiar.'],
+  6:['Roberto Carlos del Canto','Quemú Quemú','Abuelo materno. Dato familiar.'],
+  7:['Alba Inés Benítez','Mercedes','Abuela materna. Dato familiar.'],
+  14:['Agustín Benítez','Mercedes','Padre de Alba Inés. Nació el 19/01/1914 y fue bautizado en Mercedes el 09/06/1914, hijo de Baltasar Benítez y Evarista Marchiano. Verificado en la imagen del acta, que escribe Marciano; no tiene notas al margen.'],
+  28:['Hipólito Baltasar Benítez','Mercedes','Abuelo de Alba Inés (dato familiar). En las actas figura como Baltasar o Hipólito B. Benítez, nacido en la Argentina hacia 1874 y casado con Evarista Marchiano. El bautismo de su hijo Agustín (1914) lo confirma.'],
+  29:['Evarista Fortunata Marchiano','Mercedes','Abuela de Alba Inés (dato familiar). Nacida en la Argentina hacia 1878; bautizó hijos en Mercedes entre 1907 y 1919. El bautismo de su hijo Agustín (1914) lo confirma.'],
+  12:['Jesús del Canto','Dato familiar','Padre de Roberto Carlos. Dato familiar, sin documento todavía.'],
+  13:['Amelia Dora Fuentes','Dato familiar','Madre de Roberto Carlos. Murió en Mercedes entre 2000 y 2012, aproximadamente. Dato familiar, sin documento todavía.'],
+  8:['Juan Carlos Vázquez','n. 1911','Nacido en Rivas (Suipacha) en 1911, según su registro de casamiento, donde figura como Vasquez.'],
+  16:['Antonio Vázquez','🇪🇸 España','Nacido en España hacia 1866: las actas de bautismo de sus hijos le dan 27 años (1893), 28 (1894) y 29 (1895). No sabemos de qué pueblo. En el censo de 1895 vivía en Mercedes y era comerciante. Ya había fallecido en noviembre de 1935.'],
+  17:['Elvira Pan','🇪🇸 España','Nacida en España hacia 1870: las actas de bautismo de sus hijos le dan 21 años (1893), 24 (1894) y 25 (1895). No sabemos de qué pueblo. El censo de 1895 indica que llevaba 3 años casada con Antonio (casamiento hacia 1892).'],
+  32:['Manuel Vázquez','🇪🇸 España','Padre de Antonio. Lo nombra como natural de España el bautismo de su nieto Antonio (Mercedes, 15/07/1894).'],
+  33:['Francisca Puga','🇪🇸 España','Madre de Antonio. Natural de España según el bautismo de su nieto Antonio (Mercedes, 15/07/1894).'],
+  34:['Juan Pan','🇪🇸 España','Padre de Elvira. Natural de España según el bautismo de su nieto Antonio (1894). Ya había fallecido en 1910.'],
+  35:['María Aldao','🇪🇸 España','Madre de Elvira. Natural de España según el bautismo de su nieto Antonio (Mercedes, 15/07/1894).'],
+  9:['María Carmen Mendoza','n. c. 1918','Argentina, vivía en Rivas. Tenía 20 años al casarse con Juan Carlos en Suipacha, el 17/02/1938.'],
+  18:['Martín Mendoza','Dato de acta','Padre de María Carmen según el acta de casamiento de 1938.'],
+  19:['Gregoria Iriarte','Nacianzena','Madre de María Carmen. El acta de 1938 la llama Nacianzena Iriarte; en la familia, Gregoria. Probablemente Gregoria Nacianzena, sin confirmar.'],
+  39:['Filomena Fernández','Dato familiar','Madre de Gregoria. Dato familiar, sin documento todavía.'],
+  15:['Delia Barbella','Dato familiar','Madre de Alba Inés. Dato familiar, sin documento todavía.'],
+  10:['Reinaldo M. Scovenna','n. 1915','Nació el 29/09/1915 y fue bautizado en Suipacha el 11/03/1916. Se casó con Mafalda el 28/10/1944.'],
+  11:['Mafalda Inés Belforte','n. 1922','Nació en Suipacha el 26/02/1922. Se casó con Reinaldo el 28/10/1944.'],
+  20:['César Scovenna','🇮🇹 n. c. 1870','Natural de Italia. Tenía 26 años al casarse por primera vez en Luján (1896) y 35, ya viudo, al casarse con Emma en Suipacha (1906). Todavía sin pueblo de origen.'],
+  21:['Emma Montini','🇮🇹 Como','Nacida en Italia, provincia de Como (censo 1895). Muy probablemente es Marta Maria Montini, nacida en Musso el 04/10/1881, hija de Simone y Barbara: coinciden edades, pero ningún documento une los dos nombres.'],
+  22:['Juan Belforte','🇮🇹 Albera Ligure','Giovanni Ettore Belforte. Nació en Albera Ligure (Alessandria, Piamonte) el 01/05/1882. Campesino. Se casó con Delfina allí: en la parroquia el 28/11/1908 y por civil el 25/03/1909.'],
+  23:['Delfina Fontana','n. Luján 1888','Angela Delfina Fontana, hija de italianos, nació en Luján el 24/10/1888. Volvió con sus padres a Albera Ligure, se casó allí con Juan y regresó a la Argentina. Las actas de sus hijos la dan como italiana; también figura como Adelfina.'],
+  42:['Simón Montini','🇮🇹 Musso','Nacido hacia 1856. Campesino en Musso (Como) en 1881 y 1883; jardinero en Chivilcoy en 1895. En 1920, viudo, se volvió a casar en Suipacha: era hijo de Carlos Montini y Marta Montini, italianos.'],
+  43:['Bárbara Beltempo','🇮🇹 Musso','Esposa de Simón; vivía en Musso (Como) en 1881 y 1883. El acta de 1883 la llama “dell’Ospedale”: probablemente fue una niña expósita. En 1906 figura como Bettempo.'],
+  40:['Pedro Scovenna','🇮🇹 Italia','Natural de Italia según el casamiento de César en 1906.'],
+  41:['Virginia Ricotti','🇮🇹 Italia','Natural de Italia según el casamiento de César en 1906.'],
+  44:['Francesco Belforte','🇮🇹 Albera Ligure','Giovanni Francesco Belforte, campesino del caserío de Figino (Albera Ligure). Tenía 21 años al casarse el 21/05/1874. Hijo de Vincenzo Belforte y Sabina Belforte. Sabina murió en 1907, a los 82 años; era hija de Domenico y Rosa Cabrio. Vincenzo murió el 12/02/1886, a los 75 años; era hijo de Francesco Belforte y Marianna Zannezzi (transcripción automática, sin verificar en imagen).'],
+  45:['Caterina Biglieri','🇮🇹 Albera Ligure','Maria Caterina Biglieri, de Figino. Tenía 21 años al casarse el 21/05/1874. Hija de Ferdinando Biglieri y Nicoletta Guerrini. Nicoletta nació en Carrega y murió en 1891, a los 64 años; era hija de Giovanni Battista Guerrini y Benedetta Balestrasse. Ferdinando murió viudo, a los 80 años; era hijo de Luigi Biglieri y Caterina Fontana (transcripción automática, sin verificar en imagen).'],
+  46:['Domenico Fontana','🇮🇹 Albera Ligure','Campesino. Tenía 25 años al casarse el 19/09/1886; hijo de Gio Batta Fontana y Angela Belforte. En 1888 vivía en Luján y en 1895 en General Rodríguez; en 1909 estaba otra vez en Albera Ligure. Según transcripciones automáticas sin verificar en imagen, su padre murió a los 67 años y su madre a los 80, ya viuda; Angela era hija de Luigi Belforte y Caterina Delorenzoni.'],
+  47:['Rosa Angela Piazza','🇮🇹 Albera Ligure','Tenía 21 años al casarse con Domenico el 19/09/1886. Hija de Carlo Piazza y Antonia Belforte. Antonia murió en 1898, a los 70 años; era hija de Agostino Belforte y Teresa Delbarba.'],
+};
+// Hermanos, sus parejas y otras parejas. Clave = número Ahnentafel del antepasado: n:[['Nombre','detalle'], ...]
+const FAM = {
+  14:[
+    ['Aureliano Benítez','Hermano. Sin verificar en imagen: nacido el 16/06/1912.'],
+    ['Toribio Benítez','Hermano. Sin verificar en imagen: hijo de Baltasar y Evarista, nacido el 16/04/1907 y bautizado en Mercedes.'],
+    ['Epifania Ramona Benítez','Hermana. Sin verificar en imagen: nacida el 07/04/1908; se casó en Mercedes el 21/05/1938 con Blas M. Cartarone.'],
+    ['Magdalena Rudecinda Benítez','Hermana. Sin verificar en imagen: nacida el 03/03/1911, bautizada en Mercedes.'],
+    ['Delia Manuela Benítez','Hermana. Sin verificar en imagen: nacida el 28/09/1916; se casó en Mercedes en 1936 con Pedro A. Pueblas.'],
+    ['Evarista Clara Benítez','Hermana. Sin verificar en imagen: se casó en Mercedes el 16/12/1943 con Juan Cruz Medina.'],
+    ['Justa María Benítez','Posible hermana, sin verificar en imagen: el índice la da como hija de Baltasar y Evarista.'],
+    ['Silvano Baltasar Benítez','Posible hermano, sin verificar en imagen: el índice lo da como hijo de Baltasar y Evarista.'],
+    ['Anastasio Baltazar Benítez','Posible hermano, sin verificar en imagen: el índice lo da como hijo de Baltasar y Evarista.'],
+    ['José Benítez','Posible hermano, sin verificar en imagen: el índice militar lo da como hijo de Baltazar y Evarista (apellido mal leído).'],
+  ],
+  1:[
+    ['Paloma Vázquez','Hermana por parte de padre (Walter y Marianela). Dato familiar.'],
+    ['Fátima Vázquez','Hermana por parte de padre (Walter y Marianela). Dato familiar.'],
+    ['Sofía Vázquez','Hermana por parte de padre (Walter y Marianela). Dato familiar.'],
+    ['Catalina Games','Hermana por parte de madre (Jessica y Mariano Games). Dato familiar.']
+  ],
+  2:[['Marianela Alicia Odda','Esposa de Walter; madre de Paloma, Fátima y Sofía. Dato familiar.']],
+  3:[
+    ['Mariano Games','Padre de Catalina, la hija de Jessica. Dato familiar.'],
+    ['Mariano del Canto','Hermano de Jessica, mismo padre y madre. Dato familiar.'],
+    ['Mariana Collazo','Mamá de las hijas de Mariano. Dato familiar.'],
+    ['Ariadna del Canto','Sobrina, hija de Mariano y Mariana. Dato familiar.'],
+    ['Sabina del Canto','Sobrina, hija de Mariano y Mariana. Dato familiar.'],
+    ['Sofía Lofrano','Media hermana de Jessica, por parte de madre. Dato familiar.'],
+    ['Matías Schenone','Papá de los hijos de Sofía. Dato familiar.'],
+    ['Enzo Schenone','Sobrino, hijo de Sofía y Matías. Dato familiar.'],
+    ['Emma Schenone','Sobrina, hija de Sofía y Matías. Dato familiar.'],
+    ['Eliana Lofrano','Media hermana de Jessica, por parte de madre. Dato familiar.'],
+    ['Misael Silvestre','Papá del hijo de Eliana. Dato familiar.'],
+    ['Vicente Silvestre','Sobrino, hijo de Eliana y Misael. Dato familiar.'],
+  ],
+  5:[['Miguel Abel Scovenna','Hermano. Dato familiar.']],
+  6:[
+    ['Héctor del Canto','Hermano. Nació en 1952. Dato familiar.'],
+    ['Mario del Canto','Hermano. Nacido en 1963, según Facebook. Dato familiar.']
+  ],
+  8:[
+    ['José Vázquez','Hermano. Nació el 16/12/1892 en Buenos Aires.'],
+    ['José Vázquez','Hermano. Nacido hacia 1899 (ficha de enrolamiento: Mercedes, clase 1898; casamiento: Rivas); se casó en 1935 con Elena Francisca de Vincenzi. Acta: ella tenía 25 años, hija de Manuel De Vincenzi y Benita Echeverría.'],
+    ['Antonio Vázquez','Hermano. Acta: nació el 11/04/1894; bautizado en Mercedes.'],
+    ['Manuel Vázquez','Hermano. Acta: nació el 04/12/1895 en Mercedes; se casó en Palermo (CABA) el 18/06/1920 con Carolina Torres, española. Hija (acta): María Esther, bautizada en Rivas el 19/06/1921; se casó en Mercedes el 09/10/1948 con Alonso Francisco Vázquez, de General Rodríguez.'],
+    ['Juan Vázquez','Hermano. Nació el 16/07/1904; bautizado en Mercedes.'],
+    ['Juan Vázquez','Hermano. Nació el 30/12/1912; bautizado en Mercedes.'],
+    ['María Luísa Vázquez','Hermana. Nació el 15/10/1913; bautizada en Mercedes.'],
+    ['Eduardo Vázquez','Hermano. Ficha de enrolamiento: clase 1907, nacido en Mercedes, enrolado en Suipacha. Se casó en Mercedes en 1935 con Lilia Sofía Puricelli (acta: hija de Eduardo Puricelli y María Facal).'],
+    ['Josefa Vázquez','Hermana. La familia (María Elsa) la llama Josefa; en el acta figura como Josefina (se asume la misma). Nació el 04/07/1897 en Mercedes y fue bautizada el 06/11/1897. Todavía sin casamiento.'],
+    ['Carlota Elvira Pan','Posible media hermana mayor (sin confirmar). Acta: nació el 17/09/1891 en Buenos Aires, hija natural de Elvira Pan, española de 20 años, sin padre anotado.'],
+    ['Dolores Vázquez','Hermana. Dato familiar: María Elsa la nombra como tía por parte de padre. Todavía sin acta; no apareció en los índices ni en la búsqueda de texto de FamilySearch.']
+  ],
+  4:[['María Elsa Vázquez','Hermana. Dato familiar.']],
+  9:[['Teresa González','Tía de María Elsa por parte de su madre. Dato familiar (María Elsa). Falta saber por qué es González.'],['Alicia González','Tía de María Elsa por parte de su madre. Dato familiar (María Elsa). Falta saber por qué es González.']],
+  17:[
+    ['Serafín Pan','Hermano. Acta: nació en España hacia 1888; se casó en Mercedes el 21/05/1910 con Antonia Martino. Hijos según el árbol público de FamilySearch (sin confirmar con actas): Alcides Serafín (1912), Adolfo Rogelio (1915) y Alesio (1918).'],
+    ['Marcos Pan','Posible hermano (sin confirmar). Español, nacido hacia 1866, panadero; en el censo de 1895 vivía en la casa de Antonio y Elvira.'],
+    ['Concepción Pérez','Pareja de Marcos Pan, española. Acta: hija de ambos, María Blanca, nacida el 12/09/1892 en Buenos Aires; se casó en Mercedes el 26/09/1913 con Antonio Gappa. Testigo de esa boda: Rosa E. Pan, argentina.'],
+    ['Dolores Pan','Posible hermana (sin confirmar). Acta: española, casada con José Vázquez; bautizaron a Emilio en Buenos Aires en 1916.']
+  ],
+  10:[
+    ['Alberto Luis Scovenna','Hermano. Bautizado en Suipacha el 28/02/1918. Acta: se casó en Luján el 16/04/1949 con Julia Francisca Fernández.'],
+    ['María Virginia Scovenna','Media hermana, hija de César y María S. Pérez. Acta: se casó en Suipacha el 05/09/1914, a los 18, con Juan Bautista S. Courtade; en 1915 tuvieron a Jorgelina (índice).'],
+    ['Aurora Scovenna','Posible hermana (sin confirmar): testigo del casamiento de Alberto Luis en 1949.'],
+    ['Albino Simón Scovenna','Hermano. Índice: bautizado en 1910. Acta: se casó en Suipacha el 10/12/1938 con Pierina Belforte, hermana de Mafalda.'],
+    ['María Elena Scovenna','Hermana. Índice: bautizada en Suipacha el 06/06/1907.'],
+    ['Juan Carlos Montini','Medio hermano, hijo de Emma. Índice: bautizado en Suipacha el 27/08/1904, solo con la madre.']
+  ],
+  11:[
+    ['Rosa Catalina Belforte','Hermana. Acta: nació el 07/04/1911, bautizada en Suipacha el 07/04/1912.'],
+    ['Teresa María Belforte','Hermana. Bautizada en 1913; también indexada como Fresia María.'],
+    ['Pierina Esther Belforte','Hermana. Bautizada en 1915. Acta: se casó en 1938 con Albino Scovenna, hermano de Reinaldo.'],
+    ['Catalina Yolanda Belforte','Hermana. Bautizada en 1918.'],
+    ['Adelina Sabina Belforte','Hermana. Bautizada en 1920.'],
+    ['María Antolita Belforte','Hermana. Nacida en 1923; se casó en 1948 con Rodolfo Guas.'],
+    ['Jacinto H. Belforte','Hermano. Acta: argentino, tenía 30 años al casarse en Suipacha el 08/07/1939 con Dionisia V. Benítez. El árbol público de FamilySearch les da cinco hijos (1940–1949), sin acta leída.']
+  ],
+  20:[['María Salustiana Pérez','Primera esposa de César; casados en Luján en 1896. No es antepasada tuya.']],
+  21:[
+    ['Pierina Ernesta Albina Montini','Hermana. Acta: nació en Musso el 22/04/1883; se casó en Suipacha el 18/05/1907 con Eduardo Montañez, español.'],
+    ['Carolina Montini','Hermana. Censo 1895: nacida en Buenos Aires hacia 1888.'],
+    ['María Montini','Hermana. Acta: se casó en Suipacha el 26/09/1908, a los 20, con Francisco Martino, italiano (hijo de Antonio Martino y Luisa Vacarezza).'],
+    ['Josefa Enriqueta Montini','Hermana. Censo 1895 e índice de bautismo (Suipacha, 1894).'],
+    ['Catalina Simona Montini','Hermana. Índice: nació en Chivilcoy el 16/11/1895.'],
+    ['Antonia Corina Montini','Hermana. Índice: bautizada en Buenos Aires en 1897.']
+  ],
+  22:[
+    ['Ferdinando Vincenzo Belforte','Hermano (sin confirmar): según el árbol público de FamilySearch se casó en Albera Ligure en 1908. Acta no leída.'],
+    ['Teresa Clementina Belforte','Hermana (sin confirmar): según el árbol público de FamilySearch se casó en Albera Ligure en 1898. Acta no leída.']
+  ],
+  23:[
+    ['Antonio Fontana','Posible hermano (sin confirmar). Censo 1895, General Rodríguez: nacido hacia 1890.'],
+    ['María Fontana','Posible hermana (sin confirmar). Censo 1895, General Rodríguez: nacida hacia 1892.'],
+    ['Catalina Fontana','Posible hermana (sin confirmar). Censo 1895, General Rodríguez: nacida hacia 1894.']
+  ],
+  15:[
+    ['Nicolás Barbella y Paulina Álvarez','Sin confirmar: padres solo si Delia es María Delia (n. 1915). Acta: se casaron en San Andrés de Giles el 25/04/1908; él, hijo de José Barbella y Rosa Germino; ella, hija natural de Justa Álvarez.'],
+    ['María Delia Barbella','Sin confirmar que sea Delia. Acta: nació en Giles el 20/02/1915, hija de Nicolás y Paulina.'],
+    ['José María Barbella y Elena G. González','Sin confirmar: sería hermano. Actas: nació el 01/12/1912 y se casó en Mercedes el 30/05/1936.'],
+    ['Arturo Simón Barbella y María Luisa Ramella','Sin confirmar: sería hermano. Acta: se casaron en Giles el 22/12/1949; él tenía 33 años.'],
+    ['Juan Carlos Barbella y María Inés Iribarren','Sin confirmar: sería hermano. Actas: nació el 14/10/1917 y se casó en Giles el 30/04/1949.'],
+    ['Sara Barbella','Sin confirmar: sería hermana. Acta: nació en Giles el 11/10/1918.'],
+    ['Miguel Barbella y Rosario Cestaro','Sin confirmar: serían tíos. Acta: hijo de José y Rosa; se casaron en Mercedes el 01/06/1901.'],
+    ['Hijos de Miguel y Rosario','Sin confirmar: serían primos. Índice: Miguel José (casó con Catalina Badel), Adolfo Julián (Rosa Amarfini), Pedro Duvilio (Elsa Quiroga), Armín Jorge (Odelsia Zanetti), Nilvia Lucía (Osvaldo Salve), Vicente Victorino, Arnaldo y Nélida.'],
+    ['Teresa Barbella y Julio Giampietro','Sin confirmar: serían tíos. Acta: casados en Giles el 01/10/1906. Hijos según índice: Vicente, Julio, María Elva y Raúl Norberto.'],
+    ['María Barbella y José Dinapoli','Sin confirmar: serían tíos. Acta: casados en Giles el 23/03/1907; él, italiano. Hijos según índice: Carmen, Rosa María, Roque Elías y Antonino Pablo.'],
+    ['Félix Barbella y María Lucía Quintero','Sin confirmar: sería tío. Acta: hijo de José y Rosa; se casaron en Giles el 02/08/1930.'],
+    ['Hijos de Félix Barbella y Modesta Liguori','Sin confirmar: no se sabe si es el mismo Félix. Índice: Oscar Alberto, Andrés, Haydée y María Aidé.']
+  ],
+  42:[['Carpita de Risso','Segunda esposa de Simón; acta de Suipacha, 18/09/1920. No es antepasada tuya.']],
+  45:[['Maria Carolina Biglieri','Hermana. Acta: se casó en Albera Ligure el 19/09/1886 con Pasquale Fontana.']]
+};
+// Nombres que la familia mencionó y todavía no sabemos dónde van.
+const SIN_UBICAR = [];
+const R = [68,150,230,310,390,472];
+const C = ['','#c3cdb9','#d9cfaa','#dcc2b4','#c2ced6','#d8d2c4'];
+const svg = document.querySelector('#tree');
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return parent.appendChild(e);
+}
+const pt = (r, deg) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)];
+function sector(r1, r2, a, b) {
+  const big = b - a > 180 ? 1 : 0;
+  return `M${pt(r2,a)}A${r2} ${r2} 0 ${big} 1 ${pt(r2,b)}L${pt(r1,b)}A${r1} ${r1} 0 ${big} 0 ${pt(r1,a)}Z`;
+}
+function label(x, y, rot, name, sub) {
+  const g = el('g', {transform:`translate(${x} ${y}) rotate(${rot})`});
+  const lines = [].concat(name);
+  lines.forEach((t, i) => el('text', {y:(i - lines.length / 2) * 14}, g).textContent = t);
+  el('text', {y:lines.length * 7 + 1, class:'sub'}, g).textContent = sub;
+}
+function show(p) {
+  document.querySelector('#detail').textContent = `${p[0]}. ${p[2]}`;
+}
+for (let n = 2; n < 64; n++) {
+  const gen = Math.floor(Math.log2(n)), span = 360 / 2 ** gen;
+  const a = 180 + (n - 2 ** gen) * span, mid = a + span / 2, p = P[n];
+  const path = el('path', {d:sector(R[gen-1], R[gen], a, a + span), fill: p ? C[gen] : '#efede5'});
+  if (!p) { path.style.cursor = 'default'; continue; }
+  if (p[3]) path.classList.add('hip');
+  path.setAttribute('tabindex', 0);
+  path.setAttribute('role', 'button');
+  path.setAttribute('aria-label', p[0]);
+  path.onclick = path.onfocus = () => show(p, n);
+  const [x, y] = pt((R[gen-1] + R[gen]) / 2, mid), m = mid % 360;
+  // Anillos internos: texto tangente al arco. Externos: texto radial. Siempre legible de izquierda a derecha.
+  const rot = gen < 3 ? (m > 90 && m < 270 ? m - 180 : m) : (m < 180 ? m - 90 : m + 90);
+  const corto = gen === 1 ? p[0].replace(' Ezequiel', '') : p[0].replace('Roberto Carlos', 'Roberto').replace('Juan Carlos', 'Juan C.').replace('María Carmen', 'Carmen').replace(' Ramón', '');
+  // Los anillos externos son angostos: nombre y apellido en dos líneas.
+  label(x, y, rot, gen < 3 ? corto : corto.startsWith('Juan C.') ? ['Juan C.', 'Vázquez'] : [corto.split(' ')[0], corto.slice(corto.indexOf(' ') + 1)], p[1] + (FAM[n] ? ` · +${FAM[n].length}` : ''));
+}
+el('circle', {r:R[0] - 3, fill:'#f7f5ee', style:'stroke:#26372f;stroke-width:2;cursor:pointer'}).onclick = () => show(P[1], 1);
+label(0, 0, 0, 'Tomás Vázquez', '2000 · +' + FAM[1].length);
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Hijos con otra pareja: número del antepasado : [pareja, hijos]. El resto de FAM con "herman…" se considera de ambos padres.
+const OTRAS = {
+  2:['Marianela Alicia Odda', ['Paloma Vázquez','Fátima Vázquez','Sofía Vázquez']],
+  3:['Mariano Games', ['Catalina Games']],
+  7:['Sr. Lofrano', ['Sofía Lofrano','Eliana Lofrano']],
+  20:['María Salustiana Pérez', ['María Virginia Scovenna']],
+  21:['Padre sin identificar', ['Juan Carlos Montini']],
+};
+// Familias de hermanos de un antepasado: nombre : [pareja, hijos]. Van a la vista en el árbol.
+const FAMILIAS = {
+  'Mariano del Canto':['Mariana Collazo', ['Ariadna del Canto','Sabina del Canto']],
+  'Sofía Lofrano':['Matías Schenone', ['Enzo Schenone','Emma Schenone']],
+  'Eliana Lofrano':['Misael Silvestre', ['Vicente Silvestre']],
+};
+const aLaVista = new Set(Object.values(FAMILIAS).flatMap(([pareja, hijos]) => [pareja, ...hijos]));
+const todos = Object.values(FAM).flat();
+const ficha = nombre => todos.find(f => f[0] === nombre) || [nombre, 'Falta confirmar el nombre. Dato familiar.'];
+const tarjeta = (clase, nombre, detalle, texto = nombre, sub = '', extra = '') =>
+  `<button type="button" class="card ${clase}" data-p="${esc(nombre)}" data-info="${esc(detalle)}" ${extra}><b>${esc(texto)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+const dudoso = d => /sin confirmar/i.test(d) ? ' hip' : '';
+// Todo lo de un antepasado en su fila: él, sus hermanos, su otra pareja y sus medios hermanos.
+function unidad(n) {
+  const [nombre, sub, detalle, hip] = P[n], apellido = nombre.match(/(del )?\S+$/)[0];
+  const rel = (clase, [f, d], k = '') => tarjeta(`rel ${clase}${dudoso(d)}`, f, d, f.endsWith(' ' + apellido) ? f.slice(0, -apellido.length - 1) : f, '', k && `data-k="${k}"`);
+  const aparte = [OTRAS[n]?.[0], ...(OTRAS[2 * n]?.[1] || []), ...(OTRAS[2 * n + 1]?.[1] || [])];
+  const fam = (FAM[n] || []).filter(f => !aparte.includes(f[0]) && !aLaVista.has(f[0]));
+  const esHermano = f => /^(posible |media |medio )?herman/i.test(f[1]);
+  const hnos = fam.filter(esHermano).map(f => rel('hno', f)), otros = fam.length - hnos.length;
+  const medios = k => (OTRAS[k]?.[1] || []).map(h => rel('medio', ficha(h), k));
+  const conFamilia = card => {
+    const f = Object.keys(FAMILIAS).find(k => card.includes(`data-p="${esc(k)}"`));
+    return f ? card + rel('suya', ficha(FAMILIAS[f][0])) : card;
   };
+  const yo = tarjeta(`yo g${Math.floor(Math.log2(n))}${hip ? ' hip' : ''}`, nombre, detalle, nombre, otros ? `${sub} · +${otros}` : sub, `data-n="${n}"`);
+  const pareja = OTRAS[n] ? [rel('otra', ficha(OTRAS[n][0]))] : [];
+  if (n === 1) return [...medios(2), ...hnos, yo, tarjeta('delfina g0', 'Delfina Belén Enseñat', 'Pareja de Tomás. Dato familiar.', 'Delfina Belén Enseñat', 'Mamá de África'), ...medios(3)].join('');
+  // Todo lo que no es el antepasado va hacia afuera, para que la pareja de padres quede junta.
+  const fila = [yo, ...pareja, ...[...hnos, ...medios(2 * n), ...medios(2 * n + 1)].map(conFamilia)];
+  return (n % 2 ? fila : fila.reverse()).join('');
+}
+
+const arbol = document.querySelector('#arbol');
+function dibujar() {
+  arbol.innerHTML = '';
+  const nueva = html => { const u = arbol.appendChild(document.createElement('div')); u.className = 'unidad'; u.innerHTML = html; return u; };
+  const U = {}, gen = n => Math.floor(Math.log2(n)), ids = Object.keys(P).map(Number);
+  ids.forEach(n => U[n] = nueva(unidad(n)));
+  const africa = nueva(tarjeta('g0', 'África Vázquez', 'Hija de Tomás Vázquez y Delfina Belén Enseñat. Todavía por nacer.', 'África Vázquez', 'Mi futura hija'));
+  const x = e => e.parentElement.offsetLeft + e.offsetLeft + e.offsetWidth / 2;
+  const yo = n => U[n].querySelector('.yo'), max = Math.max(...ids.map(gen));
+
+  // Horizontal: cada pareja de padres lo más cerca posible de su hijo, sin pisarse (regresión isotónica).
+  U[1].style.left = '0px';
+  for (let g = 1; g <= max; g++) {
+    let previo = 0;
+    const grupos = [];
+    ids.filter(n => gen(n) === g - 1 && (P[2 * n] || P[2 * n + 1])).forEach(m => {
+      const us = [2 * m, 2 * m + 1].filter(k => P[k]);
+      let ancho = 0;
+      const centros = us.map(k => { const c = ancho + yo(k).offsetLeft + yo(k).offsetWidth / 2; ancho += U[k].offsetWidth + 16; return c; });
+      const b = {us, previo, suma: x(yo(m)) - centros.reduce((a, c) => a + c) / us.length - previo, cuenta: 1, items: 1};
+      previo += ancho + 8;
+      let ult = b;
+      while (grupos.length && grupos.at(-1).suma / grupos.at(-1).cuenta > ult.suma / ult.cuenta) {
+        const a = grupos.pop();
+        ult = {bloques: [...(a.bloques || [a]), ...(ult.bloques || [ult])], suma: a.suma + ult.suma, cuenta: a.cuenta + ult.cuenta};
+      }
+      grupos.push(ult);
+    });
+    grupos.forEach(gr => (gr.bloques || [gr]).forEach(b => {
+      let izq = gr.suma / gr.cuenta + b.previo;
+      b.us.forEach(k => { U[k].style.left = izq + 'px'; izq += U[k].offsetWidth + 16; });
+    }));
+  }
+  africa.style.left = (x(yo(1)) + x(U[1].querySelector('.delfina'))) / 2 - africa.offsetWidth / 2 + 'px';
+
+  // Hijos de los hermanos: en la fila de Tomás, debajo de sus padres y sin pisarse.
+  const card = nombre => arbol.querySelector(`[data-p="${CSS.escape(nombre)}"]`);
+  let libre = U[1].offsetLeft + U[1].offsetWidth;
+  const primos = Object.entries(FAMILIAS).filter(([p, [pareja]]) => card(p) && card(pareja)).map(([p, [pareja, hijos]]) => {
+    const u = nueva(hijos.map(h => tarjeta(`rel primo${dudoso(ficha(h)[1])}`, h, ficha(h)[1])).join(''));
+    const izq = Math.max((x(card(p)) + x(card(pareja))) / 2 - u.offsetWidth / 2, libre + 16);
+    u.style.left = izq + 'px';
+    libre = izq + u.offsetWidth;
+    return {u, a: card(p), b: card(pareja)};
+  });
+
+  const unidades = [...arbol.children], min = Math.min(...unidades.map(u => u.offsetLeft));
+  unidades.forEach(u => u.style.left = u.offsetLeft - min + 'px');
+  let alto = 20;
+  for (let g = max; g >= 0; g--) {
+    const fila = ids.filter(n => gen(n) === g).map(n => U[n]);
+    fila.forEach(u => u.style.top = alto + 'px');
+    alto += Math.max(...fila.map(u => u.offsetHeight)) + 58;
+  }
+  africa.style.top = alto - 26 + 'px';
+  primos.forEach(({u}) => u.style.top = U[1].style.top);
+  const ancho = Math.max(...unidades.map(u => u.offsetLeft + u.offsetWidth));
+  alto += africa.offsetHeight;
+  arbol.style.width = ancho + 'px';
+  arbol.style.height = alto + 'px';
+
+  const arriba = e => e.parentElement.offsetTop + e.offsetTop, medio = e => arriba(e) + 22;
+  let d = '';
+  const linea = (path, clase = '') => d += `<path class="${clase}" d="${path}"/>`;
+  ids.forEach(n => {
+    const c = yo(n), hijos = [c, ...U[n].querySelectorAll('.hno')], padres = [2 * n, 2 * n + 1].filter(k => P[k]).map(yo);
+    const bus = arriba(c) - (n % 2 ? 9 : 15);
+    if (padres.length) {
+      const px = padres.reduce((a, e) => a + x(e), 0) / padres.length;
+      if (padres.length === 2) linea(`M${x(padres[0])} ${medio(padres[0])}H${x(padres[1])}`);
+      hijos.forEach(h => linea(`M${px} ${medio(padres[0])}V${bus}H${x(h)}V${arriba(h)}`));
+    } else if (hijos.length > 1) hijos.forEach(h => linea(`M${x(c)} ${arriba(c)}V${bus}H${x(h)}V${arriba(h)}`));
+    U[n].querySelectorAll('.medio').forEach(h => {
+      const k = +h.dataset.k, padre = P[k] && yo(k), otra = U[k]?.querySelector('.otra');
+      if (!padre || !otra) return;
+      const px = (x(padre) + x(otra)) / 2, clase = k % 2 ? 'madre' : 'padre';
+      linea(`M${x(padre)} ${medio(padre)}H${x(otra)}`, clase);
+      linea(`M${px} ${medio(padre)}V${arriba(h) - (k % 2 ? 27 : 21)}H${x(h)}V${arriba(h)}`, clase);
+    });
+  });
+  primos.forEach(({u, a, b}) => {
+    const px = (x(a) + x(b)) / 2, hijos = [...u.children], bus = arriba(hijos[0]) - 12;
+    linea(`M${x(a)} ${medio(a)}H${x(b)}`);
+    hijos.forEach(h => linea(`M${px} ${medio(a)}V${bus}H${x(h)}V${arriba(h)}`));
+  });
+  const t = yo(1), df = U[1].querySelector('.delfina'), px = (x(t) + x(df)) / 2;
+  linea(`M${x(t)} ${medio(t)}H${x(df)}M${px} ${medio(t)}V${arriba(africa.firstChild)}`);
+  arbol.insertAdjacentHTML('afterbegin', `<svg id="lineas" width="${ancho}" height="${alto}" aria-hidden="true">${d}</svg>`);
+}
+arbol.onclick = e => {
+  const c = e.target.closest('.card');
+  if (!c) return;
+  const caja = document.querySelector('#ficha'), n = c.dataset.n;
+  caja.querySelector('h3').textContent = c.dataset.p;
+  caja.querySelector('p').textContent = c.dataset.info;
+  const otros = (FAM[n] || []).filter(f => !/^(posible |media |medio )?herman/i.test(f[1]) && f[0] !== OTRAS[n]?.[0] && !aLaVista.has(f[0]));
+  caja.querySelector('div').innerHTML = otros.map(([f, d]) => `<p><b>${esc(f)}</b><br>${esc(d)}</p>`).join('');
+  caja.showPopover();
+};
+dibujar();
+document.fonts.ready.then(() => {
+  dibujar();
+  // Arranca centrado en Tomás.
+  const marco = arbol.parentElement, t = arbol.querySelector('[data-n="1"]');
+  marco.scrollLeft += t.getBoundingClientRect().left - marco.getBoundingClientRect().left - marco.clientWidth / 2;
+});
+</script><script>
+(() => {
+  const visor = document.querySelector('#visor');
+  document.querySelector('#cerrar').onclick = e => { e.preventDefault(); visor.close(); };
+  document.querySelectorAll('[data-acta]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const url = 'actas/' + a.dataset.nombre;
+    visor.querySelector('img').src = url;
+    Object.assign(document.querySelector('#guardar'), {href:url, download:a.dataset.nombre});
+    visor.showModal();
+  });
 })();
 </script></body></html>

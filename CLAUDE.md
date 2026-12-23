@@ -1,11 +1,13 @@
 # Raíces (publicación)
 
-Salida generada por `cifrar.mjs` (en el proyecto local, no en este repo). Todo lo de `d/` va cifrado; no editar a mano.
+Árbol genealógico en español, público y sin cifrar por decisión de Tomás (23/12/2026). `index.html` es la página; `actas/` tiene las imágenes de los documentos.
+
+No correr el viejo `cifrar.mjs` del proyecto local sobre este repo: vuelve a cifrar todo.
 
 ## Local run & QA
 
 - Start: `python3 -m http.server 4174`
 - Port: 4174.
-- Seed data: ninguna; hace falta la contraseña familiar.
+- Seed data: el objeto `P` dentro de `index.html` (numeración Ahnentafel).
 - Sandbox services: ninguno.
-- Unsafe: subir cualquier archivo sin cifrar (datos de personas vivas) a este repo.
+- Unsafe: subir DNI, domicilios u otros datos sensibles de personas vivas; el repo es público.
